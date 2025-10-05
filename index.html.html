@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIKOR法多属性决策分析工具</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .table-input td {
+      padding: 0.5rem;
+    }
+    .result-section {
+      margin-top: 2rem;
+      padding: 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">VIKOR法多属性决策分析工具</h1>
+    
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <!-- 准则类型选择 -->
+      <div class="mb-4">
+        <h2 class="text-lg font-semibold mb-2 text-gray-700">准则类型（效益型/成本型）</h2>
+        <div id="criterionTypes" class="flex flex-wrap gap-2">
+          <!-- 初始4列，类型默认效益型，可修改 -->
+          <div class="criterion-type">
+            准则1类型：
+            <select class="criterion-type-select border rounded px-2 py-1" data-index="0">
+              <option value="benefit">效益型</option>
+              <option value="cost">成本型</option>
+            </select>
+          </div>
+          <div class="criterion-type">
+            准则2类型：
+            <select class="criterion-type-select border rounded px-2 py-1" data-index="1">
+              <option value="benefit">效益型</option>
+              <option value="cost">成本型</option>
+            </select>
+          </div>
+          <div class="criterion-type">
+            准则3类型：
+            <select class="criterion-type-select border rounded px-2 py-1" data-index="2">
+              <option value="benefit">效益型</option>
+              <option value="cost">成本型</option>
+            </select>
+          </div>
+          <div class="criterion-type">
+            准则4类型：
+            <select class="criterion-type-select border rounded px-2 py-1" data-index="3">
+              <option value="benefit">效益型</option>
+              <option value="cost">成本型</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 权重输入 -->
+      <div class="mb-4">
+        <h2 class="text-lg font-semibold mb-2 text-gray-700">准则权重（请输入非负数值，将自动归一化）</h2>
+        <div id="weights" class="flex flex-wrap gap-2">
+          <div>
+            准则1权重：<input type="number" step="0.01" value="0.25" class="weight-input border rounded px-2 py-1" data-index="0">
+          </div>
+          <div>
+            准则2权重：<input type="number" step="0.01" value="0.25" class="weight-input border rounded px-2 py-1" data-index="1">
+          </div>
+          <div>
+            准则3权重：<input type="number" step="0.01" value="0.25" class="weight-input border rounded px-2 py-1" data-index="2">
+          </div>
+          <div>
+            准则4权重：<input type="number" step="0.01" value="0.25" class="weight-input border rounded px-2 py-1" data-index="3">
+          </div>
+        </div>
+      </div>
+
+      <!-- 决策机制系数V -->
+      <div class="mb-4">
+        <label for="v">决策机制系数V（默认0.5）：</label>
+        <input type="number" step="0.01" id="v" value="0.5" class="border rounded px-2 py-1 w-20">
+        <p class="text-sm text-gray-600">V>0.5：风险偏好；V=0.5：风险中性；V<0.5：风险厌恶</p>
+      </div>
+
+      <!-- 方案-准则矩阵输入 -->
+      <div class="mb-4">
+        <h2 class="text-lg font-semibold mb-2 text-gray-700">方案-准则矩阵（输入数值）</h2>
+        <button id="addRow" class="bg-blue-500 text-white px-3 py-1 rounded mb-2">添加方案行</button>
+        <button id="addColumn" class="bg-green-500 text-white px-3 py-1 rounded mb-2">添加准则列</button>
+        <table id="decisionMatrix" class="table-input border-collapse border border-gray-300">
+          <thead>
+            <tr>
+              <th class="border border-gray-300 bg-gray-100 p-2">方案</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则1</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则2</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则3</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="border border-gray-300 bg-gray-50 p-2">方案1</td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="50"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="1.80"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="2.04"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="1.24"></td>
+            </tr>
+            <tr>
+              <td class="border border-gray-300 bg-gray-50 p-2">方案2</td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="60"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="1.60"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="1.90"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="1.30"></td>
+            </tr>
+            <tr>
+              <td class="border border-gray-300 bg-gray-50 p-2">方案3</td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="45"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="1.90"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="2.10"></td>
+              <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="1.20"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 计算按钮 -->
+      <button id="calculate" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors">计算VIKOR结果</button>
+    </div>
+
+    <!-- 结果显示区域 -->
+    <div id="results" class="result-section hidden">
+      <h2 class="text-xl font-bold mb-4 text-gray-800">计算结果</h2>
+
+      <!-- 规范化矩阵 -->
+      <div class="mb-6">
+        <h3 class="text-lg font-semibold mb-2 text-gray-700">1. 规范化矩阵</h3>
+        <table id="normalizedMatrix" class="table-input border-collapse border border-gray-300 w-full">
+          <thead>
+            <tr>
+              <th class="border border-gray-300 bg-gray-100 p-2">方案</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则1</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则2</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则3</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">准则4</th>
+            </tr>
+          </thead>
+          <tbody id="normalizedMatrixBody">
+            <!-- 动态生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 理想解和负理想解 -->
+      <div class="mb-6">
+        <h3 class="text-lg font-semibold mb-2 text-gray-700">2. 理想解和负理想解</h3>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="font-medium">理想解 \( X^* \)：</p>
+            <p id="idealSolution" class="text-gray-700"></p>
+          </div>
+          <div>
+            <p class="font-medium">负理想解 \( X^0 \)：</p>
+            <p id="negativeIdealSolution" class="text-gray-700"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- M_i, N_i -->
+      <div class="mb-6">
+        <h3 class="text-lg font-semibold mb-2 text-gray-700">3. 群体效益 \( M_i \) 和个别遗憾 \( N_i \)</h3>
+        <table class="table-input border-collapse border border-gray-300 w-full">
+          <thead>
+            <tr>
+              <th class="border border-gray-300 bg-gray-100 p-2">方案</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">群体效益 \( M_i \)</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">个别遗憾 \( N_i \)</th>
+            </tr>
+          </thead>
+          <tbody id="miNiBody">
+            <!-- 动态生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Q_i 和排序 -->
+      <div class="mb-6">
+        <h3 class="text-lg font-semibold mb-2 text-gray-700">4. 利益比率 \( Q_i \) 及排序</h3>
+        <table class="table-input border-collapse border border-gray-300 w-full">
+          <thead>
+            <tr>
+              <th class="border border-gray-300 bg-gray-100 p-2">方案</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">利益比率 \( Q_i \)</th>
+              <th class="border border-gray-300 bg-gray-100 p-2">排序</th>
+            </tr>
+          </thead>
+          <tbody id="qiRankingBody">
+            <!-- 动态生成 -->
+          </tbody>
+        </table>
+        <p class="mt-2 text-green-600 font-medium" id="bestSolution"></p>
+      </div>
+
+      <!-- 条形图 -->
+      <div class="mb-6">
+        <h3 class="text-lg font-semibold mb-2 text-gray-700">5. \( Q_i \) 条形图展示</h3>
+        <div class="h-64">
+          <canvas id="qiChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const addRowBtn = document.getElementById('addRow');
+      const addColumnBtn = document.getElementById('addColumn');
+      const decisionMatrix = document.getElementById('decisionMatrix');
+      const calculateBtn = document.getElementById('calculate');
+      const resultsSection = document.getElementById('results');
+      const normalizedMatrixBody = document.getElementById('normalizedMatrixBody');
+      const idealSolutionEl = document.getElementById('idealSolution');
+      const negativeIdealSolutionEl = document.getElementById('negativeIdealSolution');
+      const miNiBody = document.getElementById('miNiBody');
+      const qiRankingBody = document.getElementById('qiRankingBody');
+      const bestSolutionEl = document.getElementById('bestSolution');
+      const vInput = document.getElementById('v');
+      const weightsInputs = document.querySelectorAll('.weight-input');
+      const criterionTypeSelects = document.querySelectorAll('.criterion-type-select');
+
+      // 动态添加行
+      addRowBtn.addEventListener('click', function() {
+        const tbody = decisionMatrix.querySelector('tbody');
+        const rowCount = tbody.children.length;
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+          <td class="border border-gray-300 bg-gray-50 p-2">方案${rowCount + 1}</td>
+          ${Array.from({length: decisionMatrix.querySelector('tr').cells.length - 1}, (_, i) => `
+            <td class="border border-gray-300"><input type="number" step="0.01" class="matrix-input w-full" value="0"></td>
+          `).join('')}
+        `;
+        tbody.appendChild(newRow);
+      });
+
+      // 动态添加列
+      addColumnBtn.addEventListener('click', function() {
+        const colCount = decisionMatrix.querySelector('tr').cells.length - 1;
+        // 表头添加
+        const theadTr = decisionMatrix.querySelector('thead tr');
+        const newTh = document.createElement('th');
+        newTh.className = 'border border-gray-300 bg-gray-100 p-2';
+        newTh.textContent = `准则${colCount + 1}`;
+        theadTr.appendChild(newTh);
+
+        // 每个行添加单元格
+        const tbodyRows = decisionMatrix.querySelectorAll('tbody tr');
+        tbodyRows.forEach(row => {
+          const newTd = document.createElement('td');
+          newTd.className = 'border border-gray-300';
+          newTd.innerHTML = '<input type="number" step="0.01" class="matrix-input w-full" value="0">';
+          row.appendChild(newTd);
+        });
+
+        // 添加准则类型选择
+        const criterionTypes = document.getElementById('criterionTypes');
+        const newTypeDiv = document.createElement('div');
+        newTypeDiv.className = 'criterion-type';
+        newTypeDiv.innerHTML = `
+          准则${colCount + 1}类型：
+          <select class="criterion-type-select border rounded px-2 py-1" data-index="${colCount}">
+            <option value="benefit">效益型</option>
+            <option value="cost">成本型</option>
+          </select>
+        `;
+        criterionTypes.appendChild(newTypeDiv);
+
+        // 添加权重输入
+        const weights = document.getElementById('weights');
+        const newWeightDiv = document.createElement('div');
+        newWeightDiv.innerHTML = `
+          准则${colCount + 1}权重：<input type="number" step="0.01" value="0" class="weight-input border rounded px-2 py-1" data-index="${colCount}">
+        `;
+        weights.appendChild(newWeightDiv);
+      });
+
+      // 计算VIKOR
+      calculateBtn.addEventListener('click', function() {
+        // 1. 获取输入数据
+        const tbodyRows = decisionMatrix.querySelectorAll('tbody tr');
+        const rowCount = tbodyRows.length;
+        const colCount = decisionMatrix.querySelector('tbody tr').cells.length - 1;
+        const matrix = [];
+        tbodyRows.forEach((row, i) => {
+          matrix[i] = [];
+          const inputs = row.querySelectorAll('.matrix-input');
+          inputs.forEach((input, j) => {
+            matrix[i][j] = parseFloat(input.value) || 0;
+          });
+        });
+
+        // 获取准则类型
+        const criterionTypes = {};
+        criterionTypeSelects.forEach(select => {
+          const index = parseInt(select.dataset.index);
+          criterionTypes[index] = select.value;
+        });
+
+        // 获取权重并归一化
+        let weights = [];
+        let totalWeight = 0;
+        weightsInputs.forEach(input => {
+          const weight = parseFloat(input.value) || 0;
+          weights.push(weight);
+          totalWeight += weight;
+        });
+        // 归一化（避免总权重为0）
+        weights = totalWeight > 0 ? weights.map(w => w / totalWeight) : new Array(colCount).fill(1 / colCount);
+
+        const v = parseFloat(vInput.value) || 0.5;
+
+        // 2. 规范化矩阵
+        const normalizedMatrix = [];
+        for (let i = 0; i < rowCount; i++) {
+          normalizedMatrix[i] = [];
+          for (let j = 0; j < colCount; j++) {
+            if (criterionTypes[j] === 'benefit') {
+              // 效益型：x_ij / sqrt(sum(x_ij^2))
+              let sumSq = 0;
+              for (let k = 0; k < rowCount; k++) {
+                sumSq += Math.pow(matrix[k][j], 2);
+              }
+              const denom = Math.sqrt(sumSq);
+              normalizedMatrix[i][j] = denom > 0 ? matrix[i][j] / denom : 0;
+            } else {
+              // 成本型：(1/x_ij) / sqrt(sum((1/x_ij)^2))
+              let sumSq = 0;
+              for (let k = 0; k < rowCount; k++) {
+                sumSq += Math.pow(1 / matrix[k][j], 2);
+              }
+              const denom = Math.sqrt(sumSq);
+              normalizedMatrix[i][j] = denom > 0 ? (1 / matrix[i][j]) / denom : 0;
+            }
+            normalizedMatrix[i][j] = parseFloat(normalizedMatrix[i][j].toFixed(4));
+          }
+        }
+
+        // 显示规范化矩阵
+        normalizedMatrixBody.innerHTML = '';
+        normalizedMatrix.forEach((row, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="border border-gray-300 bg-gray-50 p-2">方案${i + 1}</td>
+            ${row.map(val => `<td class="border border-gray-300">${val}</td>`).join('')}
+          `;
+          normalizedMatrixBody.appendChild(tr);
+        });
+
+        // 3. 确定理想解和负理想解
+        const idealSolution = []; // 效益型max，成本型min
+        const negativeIdealSolution = []; // 效益型min，成本型max
+        for (let j = 0; j < colCount; j++) {
+          let colValues = normalizedMatrix.map(row => row[j]);
+          if (criterionTypes[j] === 'benefit') {
+            idealSolution[j] = Math.max(...colValues);
+            negativeIdealSolution[j] = Math.min(...colValues);
+          } else {
+            idealSolution[j] = Math.min(...colValues);
+            negativeIdealSolution[j] = Math.max(...colValues);
+          }
+          idealSolution[j] = parseFloat(idealSolution[j].toFixed(4));
+          negativeIdealSolution[j] = parseFloat(negativeIdealSolution[j].toFixed(4));
+        }
+        idealSolutionEl.textContent = `[${idealSolution.join(', ')}]`;
+        negativeIdealSolutionEl.textContent = `[${negativeIdealSolution.join(', ')}]`;
+
+        // 4. 计算M_i和N_i
+        const M = []; // 群体效益
+        const N = []; // 个别遗憾
+        for (let i = 0; i < rowCount; i++) {
+          let m = 0;
+          let n = 0;
+          for (let j = 0; j < colCount; j++) {
+            const diff = idealSolution[j] - normalizedMatrix[i][j];
+            const denom = idealSolution[j] - negativeIdealSolution[j];
+            if (denom !== 0) {
+              const ratio = diff / denom;
+              m += weights[j] * ratio;
+              n = Math.max(n, weights[j] * ratio);
+            }
+          }
+          M[i] = parseFloat(m.toFixed(4));
+          N[i] = parseFloat(n.toFixed(4));
+        }
+
+        // 显示M_i和N_i
+        miNiBody.innerHTML = '';
+        M.forEach((m, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="border border-gray-300 bg-gray-50 p-2">方案${i + 1}</td>
+            <td class="border border-gray-300">${m}</td>
+            <td class="border border-gray-300">${N[i]}</td>
+          `;
+          miNiBody.appendChild(tr);
+        });
+
+        // 5. 计算Q_i
+        const M_plus = Math.max(...M);
+        const M_minus = Math.min(...M);
+        const N_plus = Math.max(...N);
+        const N_minus = Math.min(...N);
+        const Q = [];
+        for (let i = 0; i < rowCount; i++) {
+          let q;
+          if (M_plus !== M_minus && N_plus !== N_minus) {
+            q = v * (M[i] - M_minus) / (M_plus - M_minus) + (1 - v) * (N[i] - N_minus) / (N_plus - N_minus);
+          } else if (M_plus !== M_minus) {
+            q = (M[i] - M_minus) / (M_plus - M_minus);
+          } else if (N_plus !== N_minus) {
+            q = (N[i] - N_minus) / (N_plus - N_minus);
+          } else {
+            q = 0;
+          }
+          Q[i] = parseFloat(q.toFixed(4));
+        }
+
+        // 排序Q_i（升序，Q最小的最优）
+        const rankedSolutions = Q.map((q, i) => ({ index: i, q }))
+          .sort((a, b) => a.q - b.q);
+
+        // 显示Q_i和排序
+        qiRankingBody.innerHTML = '';
+        rankedSolutions.forEach((item, rank) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="border border-gray-300 bg-gray-50 p-2">方案${item.index + 1}</td>
+            <td class="border border-gray-300">${item.q}</td>
+            <td class="border border-gray-300">${rank + 1}</td>
+          `;
+          qiRankingBody.appendChild(tr);
+        });
+
+        // 最佳方案
+        const bestIndex = rankedSolutions[0].index;
+        bestSolutionEl.textContent = `最优方案：方案${bestIndex + 1}`;
+
+        // 6. 生成条形图
+        const ctx = document.getElementById('qiChart').getContext('2d');
+        const chartLabels = Array.from({length: rowCount}, (_, i) => `方案${i + 1}`);
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: chartLabels,
+            datasets: [{
+              label: '利益比率 Q_i',
+              data: Q,
+              backgroundColor: 'rgba(59, 130, 246, 0.7)',
+              borderColor: 'rgba(59, 130, 246, 1)',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                title: {
+                  display: true,
+                  text: 'Q_i 值'
+                }
+              },
+              x: {
+                title: {
+                  display: true,
+                  text: '方案'
+                }
+              }
+            },
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return `Q_i: ${context.raw}`;
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        // 显示结果区域
+        resultsSection.classList.remove('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
